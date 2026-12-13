@@ -1,4 +1,8 @@
 {
+  "Access": "Acesso",
+  "Create a read-only workspace key for {days} days? Anyone with this key can read Instagram usernames, statistics and top posts.": "Criar uma chave de leitura para o espaço de trabalho por {days} dias? Quem tiver a chave poderá consultar nomes de usuário, estatísticas e principais publicações do Instagram.",
+  "Instagram accounts, daily metrics and top posts. No campaign or inbox access.": "Contas do Instagram, métricas diárias e principais publicações. Sem acesso a campanhas ou à caixa de entrada.",
+  "Campaigns and aggregate campaign statistics.": "Campanhas e estatísticas agregadas das campanhas.",
   " (capped at {count})": " (máximo de {count})",
   "% CTR": "% CTR",
   "(no text)": "(sem texto)",

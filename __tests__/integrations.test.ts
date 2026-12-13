@@ -65,6 +65,13 @@ describe("service authentication", () => {
 });
 
 describe("key management", () => {
+  it("allows a separate analytics key without upgrading existing campaign keys", async () => {
+    const response = await createKey(request({ name: "Metrics", scopes: ["analytics:read"] }));
+    expect(response.status).toBe(201);
+    expect((await response.json()).key.scopes).toEqual(["analytics:read"]);
+    expect(state.keys.update).not.toHaveBeenCalled();
+    expect((await createKey(request({ name: "Mixed", scopes: ["analytics:read", "campaigns:read"] }))).status).toBe(400);
+  });
   it.each([30, 60, 90])("creates a %i-day key with safe one-time output", async days => {
     const before = Date.now();
     const response = await createKey(request({ name: "Reader", scopes: ["campaigns:read"], days }));

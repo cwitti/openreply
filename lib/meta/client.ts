@@ -101,6 +101,7 @@ export interface InstagramUser {
   // Current follower total. Point-in-time only — Instagram exposes no history
   // for this field, so long-run trends come from FollowerSnapshot instead.
   followers_count?: number;
+  media_count?: number;
 }
 
 export interface InstagramComment {
@@ -740,7 +741,8 @@ function instagramNode(auth: MetaAuth, igUserId?: string): string {
 
 export async function getUserInfo(
   auth: MetaAuth,
-  igUserId?: string
+  igUserId?: string,
+  includeMediaCount = false
 ): Promise<InstagramUser> {
   const accessToken = tokenOf(auth);
   const node = instagramNode(auth, igUserId);
@@ -751,6 +753,7 @@ export async function getUserInfo(
       ? "id,username,name,profile_picture_url,followers_count"
       : "id,user_id,username,name,profile_picture_url,followers_count"
   );
+  if (includeMediaCount) url.searchParams.set("fields", url.searchParams.get("fields") + ",media_count");
   url.searchParams.set("access_token", accessToken);
 
   const response = await fetch(url.toString());

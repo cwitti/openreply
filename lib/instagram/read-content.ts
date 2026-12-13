@@ -123,11 +123,13 @@ export async function getAllUserMedia({
 
 export async function getUserInfo({
   context,
+  includeMediaCount = false,
 }: {
   context: InstagramContext;
+  includeMediaCount?: boolean;
 }): Promise<meta.InstagramUser> {
   if (context.provider === "META")
-    return meta.getUserInfo(context, context.instagramId);
+    return meta.getUserInfo(context, context.instagramId, includeMediaCount);
   const result = await zernioRequest<{
     accounts: {
       _id: string;

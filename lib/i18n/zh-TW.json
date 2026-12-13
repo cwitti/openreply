@@ -1,4 +1,8 @@
 {
+  "Access": "存取權限",
+  "Create a read-only workspace key for {days} days? Anyone with this key can read Instagram usernames, statistics and top posts.": "要建立有效期限為 {days} 天的工作區唯讀金鑰嗎？持有金鑰者可以查看 Instagram 用戶名稱、統計資料和熱門貼文。",
+  "Instagram accounts, daily metrics and top posts. No campaign or inbox access.": "Instagram 帳號、每日數據和熱門貼文。無法存取行銷活動或收件匣。",
+  "Campaigns and aggregate campaign statistics.": "行銷活動和彙總的活動統計資料。",
   " (capped at {count})": "（最多顯示 {count} 則）",
   "% CTR": "% 點擊率",
   "(no text)": "（無文字內容）",

@@ -29,6 +29,13 @@ export function requireScope(context: ServiceContext, scope: ServiceScope) {
   if (!context.scopes.includes(scope)) throw new ApiError(`Missing scope: ${scope}`, 403);
 }
 
+// Coalesce simultaneous dashboard reads and the daily job across instances.
+// On provider failure, wait five minutes before retrying this account.
+export async function claimAnalyticsRefresh(accountId: string): Promise<boolean> {
+  const redis = await limiter();
+  return (await redis.set("analytics:refresh:" + accountId, "1", "EX", 300, "NX")) === "OK";
+}
+
 export async function authenticateService(request: Request): Promise<ServiceContext> {
   const token = request.headers.get("authorization")?.match(/^Bearer (orp_[A-Za-z0-9_-]{43})$/)?.[1];
   if (!token) throw new ApiError("Bearer service key required", 401);

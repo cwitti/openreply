@@ -20,6 +20,28 @@ authentication providers or worker behavior. `REDIS_URL` is required for service
 requests. Each key allows 120 requests per fixed 60-second window. Redis failures
 reject requests with 503 instead of disabling the limiter.
 
+## Instagram analytics
+
+Choose `analytics:read` under **API & MCP** to create a dedicated REST key.
+Existing campaign keys retain their original scope. Keep the two keys separate.
+
+- `GET /api/v1/analytics` lists account IDs, usernames and webhook status for this workspace.
+- `GET /api/v1/analytics?accountId=...` returns the latest report, up to 90 daily
+  samples and follower history. Use the same Bearer header as below.
+
+The report distinguishes the provider's account-wide media count from engagement on
+the latest 25 posts. Reach is summed per post, not deduplicated across posts. Views
+cover videos only. Null means missing or incomplete data. Top posts are ranked by
+likes plus comments. Match their IDs against postId and instagramAccountId from
+the separate campaign list. No captions, message text, recipient data or provider
+credentials are included.
+
+OpenReply refreshes reports on demand at most once per hour, with a five-minute
+retry delay after collection errors. The 07:15 UTC cron also records reports for
+workspaces with an active analytics key. Each UTC day retains one report per account.
+Check state (fresh, pending or unavailable) and observedAt before showing saved data.
+Existing follower snapshots remain available even before the first full report.
+
 ## MCP clients
 
 Connect to `https://YOUR-DOMAIN/api/mcp` using Streamable HTTP and a custom header:

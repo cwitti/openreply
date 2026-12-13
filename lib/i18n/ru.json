@@ -1,4 +1,8 @@
 {
+  "Access": "Доступ",
+  "Create a read-only workspace key for {days} days? Anyone with this key can read Instagram usernames, statistics and top posts.": "Создать ключ для чтения данных рабочего пространства на {days} дн.? Любой обладатель ключа сможет просматривать имена пользователей, статистику и лучшие публикации в Instagram.",
+  "Instagram accounts, daily metrics and top posts. No campaign or inbox access.": "Аккаунты Instagram, ежедневные показатели и лучшие публикации. Нет доступа к кампаниям и входящим сообщениям.",
+  "Campaigns and aggregate campaign statistics.": "Кампании и сводная статистика кампаний.",
   " (capped at {count})": " (не больше {count})",
   "% CTR": "% CTR",
   "(no text)": "(без текста)",
