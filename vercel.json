@@ -1,4 +1,6 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
   "crons": [
     {
       "path": "/api/cron/refresh-tokens",
@@ -12,5 +14,14 @@
       "path": "/api/cron/snapshot-followers",
       "schedule": "0 7 * * *"
     }
-  ]
+  ],
+  "daemons": {
+    "dm-worker": {
+      "root": "./",
+      "entrypoint": "Dockerfile.worker",
+      "instances": { "fra1": 1 },
+      "resources": { "requests": { "memory": "1Gi" } },
+      "terminationGracePeriodSeconds": 60
+    }
+  }
 }

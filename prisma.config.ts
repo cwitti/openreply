@@ -9,6 +9,10 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Prisma CLI only (migrate deploy in vercel-build). Neon's Vercel
+    // integration sets DATABASE_URL to its PgBouncer pooler, which Prisma
+    // Migrate cannot use, and DATABASE_URL_UNPOOLED to the direct host. The
+    // app and worker keep using DATABASE_URL (see lib/db/client.ts).
+    url: process.env["DATABASE_URL_UNPOOLED"] ?? process.env["DATABASE_URL"],
   },
 });

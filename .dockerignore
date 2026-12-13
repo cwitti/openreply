@@ -6,3 +6,8 @@ node_modules
 __tests__
 docs
 *.md
+.vercel
+/app/generated
+coverage
+.env*
+!.env.example

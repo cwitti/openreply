@@ -1,0 +1,31 @@
+# OpenReply DM worker, run on Vercel as a Daemon.
+#
+# vercel.json declares it under "daemons" with this file as its entrypoint, so
+# every production deployment builds this image and rolls the worker out next
+# to the web app, with the project's Production environment variables.
+#
+# The worker runs the TypeScript source through tsx (it needs the `@/*` alias
+# from tsconfig.json and the generated Prisma client), so it needs the full
+# source tree and the devDependencies tsx and prisma. It never runs
+# `next build` or touches the database at build time: migrations are applied
+# by the web app's `vercel-build`.
+
+FROM node:24-slim
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+# tsx and prisma are devDependencies; keep them.
+RUN npm ci --include=dev --no-audit --no-fund
+
+COPY . .
+RUN npx prisma generate
+
+ENV NODE_ENV=production
+# One long-lived process: a slightly larger Postgres pool than the serverless
+# web functions get (lib/db/client.ts defaults to 3). A DB_POOL_MAX project
+# variable still overrides this.
+ENV DB_POOL_MAX=8
+
+# Node itself is PID 1 (no npm or tsx CLI wrapper in between), so Vercel's
+# SIGTERM on redeploy reaches the worker's shutdown handler directly.
+CMD ["node", "--import", "tsx", "worker/dm-worker.ts"]
