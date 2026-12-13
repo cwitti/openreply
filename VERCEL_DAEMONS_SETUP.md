@@ -80,6 +80,8 @@ nicht mehr anzeigen. `ENCRYPTION_KEY` danach nie mehr ändern.
 | `EMAIL_FROM` | z. B. `OpenReply <du@gmail.com>` |
 | `EMAIL_SERVER` | eigenes SMTP statt Resend, z. B. Gmail mit App-Passwort (siehe unten) |
 | `META_APP_ID`, `META_LOGIN_CONFIG_ID`, `FACEBOOK_APP_SECRET`, `META_GRAPH_API_VERSION=v25.0` | aus Teil B |
+| `COMMENT_POLL_INTERVAL_MS` | `1200000` (20 min). Der Standard von 5 min hält Neon Free dauerhaft wach (Scale-to-Zero nach 5 min) und verbraucht ca. 180 von 100 CU-Stunden im Monat; danach schaltet Neon die DB bis zum Monatsende ab. Kommentare kommen weiter sofort per Webhook, nur verpasste werden später nachgeholt. |
+| `COMMENT_DM_MAX_PER_HOUR` | `90`. Verteilt Kommentar-DMs gleichmäßig über die Stunde. Instagram sperrt neue Unterhaltungen oft weit unter Metas offiziellen 750/h (beobachtet: ab ca. 85–134/h). Überzählige Kommentare warten in der Queue. |
 
 Gmail-SMTP (App-Passwort unter https://myaccount.google.com/apppasswords
 anlegen, Zeile **unverändert** ausführen und das Passwort erst bei der Abfrage
@@ -207,6 +209,19 @@ Daemon-Logs (`source:daemon`).
   Persistenz: 250 MB für 8 $/Monat.
 - Meta-App, Business-Portfolio und Gmail-SMTP sind kostenlos.
 
+## Wie viel Volumen trägt das Setup?
+
+| Baustein | Grenze | Wann wird es knapp? |
+| --- | --- | --- |
+| Instagram | offiziell 750 private Antworten/h pro Konto, praktisch Sperren ab ca. 85–134/h | ab ca. 90 DMs pro Stunde und Konto → `COMMENT_DM_MAX_PER_HOUR` |
+| Neon Free | 100 CU-Stunden/Monat, 1 GB Speicher, 5 GB Transfer | Rechenzeit bei zu häufigem Polling (s. o.); Speicher erst nach sehr vielen Kommentaren (OpenReply löscht alte Logs nicht automatisch) |
+| Redis Free | 30 MB, 100 ops/s, 30 Verbindungen, 5 GB/Monat | erst bei viralen Spitzen (tausende Kommentare in Minuten) oder >10.000 wartenden Jobs |
+| Vercel Pro | Webhooks sind kurze Function-Aufrufe, Worker läuft fest | praktisch nie |
+
+Hunderte Kommentare pro Post sind kein Problem; bei 90/h werden z. B. 500
+Kommentare in gut 5 Stunden abgearbeitet. Upgrade-Pfade: Neon „Launch“
+(0,106 $/CU-Stunde, kein Mindestbetrag), Redis 250 MB mit Persistenz (8 $/Monat).
+
 ## Gut zu wissen
 
 - Daemons laufen **nur in Production**, Preview-Deployments haben keinen
@@ -217,4 +232,5 @@ Daemon-Logs (`source:daemon`).
 - Bei jedem Production-Deploy wird der Worker neu gestartet (SIGTERM, sauberes
   Beenden); offene Jobs liegen in Redis und werden danach weiterverarbeitet.
 - Die drei Crons in `vercel.json` laufen weiter täglich; „attach-next-reel“
-  und der Kommentar-Abgleich laufen zusätzlich alle 5 Minuten im Worker.
+  und der Kommentar-Abgleich laufen zusätzlich im Worker, im Takt von
+  `COMMENT_POLL_INTERVAL_MS` (hier 20 Minuten).
