@@ -3,16 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build",
+    "dev": "npm run build:planner && next dev",
+    "build": "npm run build:planner && prisma generate && next build",
+    "vercel-build": "npm run build:planner && prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "worker": "tsx worker/dm-worker.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:planner": "npm --prefix planner ci --include=dev --no-audit --no-fund && npm --prefix planner run build"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",

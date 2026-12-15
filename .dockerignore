@@ -11,3 +11,6 @@ docs
 coverage
 .env*
 !.env.example
+
+planner/node_modules
+public/planner-ui

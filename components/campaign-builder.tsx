@@ -61,6 +61,8 @@ interface LoadedCampaign {
 interface CampaignBuilderProps {
   mode: "new" | "edit";
   campaignId?: string;
+  suggestedPost?: string;
+  suggestedAccount?: string;
 }
 
 function Section({
@@ -131,7 +133,7 @@ function Toggle({
   );
 }
 
-export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderProps) {
+export default function CampaignBuilder({ mode, campaignId, suggestedAccount, suggestedPost }: CampaignBuilderProps) {
   const { t } = useI18n();
   const router = useRouter();
 
@@ -238,11 +240,11 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
         const next: AccountOption[] = payload.data.instagramAccounts ?? [];
         setAccounts(next);
         setSelectedAccountId(
-          (prev) => prev || payload.data.selectedInstagramAccountId || next[0]?.id || ""
+          (prev) => prev || next.find(a => a.instagramId === suggestedAccount)?.id || payload.data.selectedInstagramAccountId || next[0]?.id || ""
         );
       })
       .catch(() => setAccounts([]));
-  }, []);
+  }, [suggestedAccount]);
 
   // Prefill when editing.
   useEffect(() => {
@@ -682,6 +684,8 @@ export default function CampaignBuilder({ mode, campaignId }: CampaignBuilderPro
           {triggerScope === "specific" && (
             <div className="rounded-lg border border-border p-2">
               <PostPicker
+                key={selectedAccountId}
+                suggestedPost={suggestedPost}
                 selectedPostId={postId}
                 instagramAccountId={selectedAccountId}
                 usedPostIds={usedPosts}

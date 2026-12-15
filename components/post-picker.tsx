@@ -26,6 +26,7 @@ interface InstagramPost {
 }
 
 interface PostPickerProps {
+  suggestedPost?: string;
   selectedPostId: string | null;
   instagramAccountId?: string | null;
   /** postId -> name of the campaign already using it. Flagged in the grid. */
@@ -39,6 +40,7 @@ interface PostPickerProps {
 }
 
 export default function PostPicker({
+  suggestedPost,
   selectedPostId,
   instagramAccountId,
   usedPostIds,
@@ -135,11 +137,21 @@ export default function PostPicker({
       )
     : posts;
 
+  const suggested = suggestedPost && posts.find(p =>
+    p.permalink?.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:[^/]+\/)?(?:p|reels?|tv)\/([\w-]+)/i)?.[1] === suggestedPost
+  );
   const visible = matching.slice(0, shown);
   const remaining = matching.length - visible.length;
 
   return (
     <div className="space-y-2">
+      {suggestedPost && !selectedPostId && (suggested ? (
+        <button type="button" className="w-full rounded-lg border border-accent bg-orange-50 p-3 text-left text-sm"
+          onClick={() => onSelect(suggested.id, suggested.permalink, suggested.thumbnail_url ?? suggested.media_url, suggested.caption)}>
+          Use the Instagram post from the calendar · {suggested.caption?.slice(0, 80) || suggestedPost}
+          {usedPostIds?.[suggested.id] && <span className="block text-warning">Already used by {usedPostIds[suggested.id]}</span>}
+        </button>
+      ) : <p className="text-sm text-muted">Calendar post not found. Check the Instagram account or reload after publishing.</p>)}
       {limitations.map(note => <p key={note} className="text-xs text-muted">{note}</p>)}
       <div className="flex items-center justify-between gap-2">
         <input

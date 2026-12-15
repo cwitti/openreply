@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard" },
+  { label: "Content calendar", href: "/planner?view=calendar" },
   { label: "Overview", href: "/overview" },
   { label: "Inbox", href: "/inbox" },
   { label: "Campaigns", href: "/campaigns" },
@@ -71,8 +72,9 @@ export default function Sidebar({
           {navItems.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(item.href + "/");
+            const NavLink = item.href.startsWith("/planner") ? "a" : Link;
             return (
-              <Link
+              <NavLink
                 key={item.href}
                 href={item.href}
                 onClick={onClose}
@@ -87,7 +89,7 @@ export default function Sidebar({
                 `}
               >
                 {t(item.label)}
-              </Link>
+              </NavLink>
             );
           })}
         </nav>

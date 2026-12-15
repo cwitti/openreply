@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../planner";
 
 /* ManyChat Alternative — Design System
    Plain and functional. No gradients, glass, glow, or animation. */
