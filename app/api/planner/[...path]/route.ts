@@ -31,7 +31,7 @@ async function handle(request: NextRequest, context: Context) {
   if (method !== "GET" && request.headers.get("origin") !== origin) return problem(403, "Invalid origin");
   const ctx = await getCurrentWorkspaceContext();
   if (!ctx) return problem(401, "Please sign in to OpenReply.");
-  if (!canManageWorkspace(ctx.role)) return problem(403, "Nur Eigent?mer und Admins k?nnen Beitr?ge planen.");
+  if (!canManageWorkspace(ctx.role)) return problem(403, "Nur Eigentümer und Admins können Beiträge planen.");
   const owner = JSON.stringify([ctx.workspaceId, ctx.userId]);
   const session = unseal("session", owner, request.cookies.get(connected)?.value);
   if (method === "GET" && path === "session") return Response.json({ workspace: session?.label ?? null });
