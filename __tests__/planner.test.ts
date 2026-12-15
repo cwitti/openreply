@@ -3,13 +3,15 @@ import { NextRequest } from "next/server";
 import { GET, POST } from "@/app/api/planner/[...path]/route";
 import { allowed, challenge, seal, unseal } from "@/lib/planner";
 
+const setLocale = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/i18n/actions", () => ({ setLocale }));
 const access = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/workspace-access", () => ({
   getCurrentWorkspaceContext: access, canManageWorkspace: (role: string) => role === "ADMIN",
 }));
 
 const origin = "https://planner.example";
-const admin = { userId: "u", workspaceId: "w", role: "ADMIN" };
+const admin = { userId: "u", workspaceId: "w", workspace: { name: "OpenReply Test" }, role: "ADMIN" };
 const owner = JSON.stringify(["w", "u"]);
 const remote = vi.fn();
 
@@ -38,6 +40,16 @@ describe("Content calendar", () => {
     expect(remote).not.toHaveBeenCalled();
   });
 
+  it("shares the OpenReply workspace and language even before Superclerk is connected", async () => {
+    const response = await call("session", "GET", "openreply-locale=es");
+    expect(await response.json()).toEqual({ workspace: null, workspaceName: "OpenReply Test", locale: "es" });
+    expect((await call("locale", "POST", "", JSON.stringify("invalid"))).status).toBe(400);
+    expect((await call("locale", "POST", "", JSON.stringify("es"), "https://other.example")).status).toBe(403);
+    expect((await call("locale", "POST", "", JSON.stringify("es"))).status).toBe(200);
+    expect(setLocale).toHaveBeenCalledExactlyOnceWith("es");
+    expect(remote).not.toHaveBeenCalled();
+  });
+
   it("binds OAuth state, PKCE and encrypted credentials to the workspace and account", async () => {
     const start = await call("signin", "POST");
     const location = new URL(start.headers.get("location")!);
@@ -54,7 +66,7 @@ describe("Content calendar", () => {
     const session = response.headers.getSetCookie().find(c => c.startsWith("or_planner_session="))!;
     expect(session).toContain("HttpOnly");
     expect(session).not.toContain("secret-key");
-    expect(await (await call("session", "GET", session.split(";")[0])).json()).toEqual({ workspace: "Team" });
+    expect(await (await call("session", "GET", session.split(";")[0])).json()).toEqual({ workspace: "Team", workspaceName: "OpenReply Test", locale: "en" });
     access.mockResolvedValue({ ...admin, workspaceId: "other" });
     expect((await call("v1/social/accounts", "GET", session.split(";")[0])).status).toBe(401);
   });

@@ -6,6 +6,6 @@ import { defineConfig } from "vite"
 export default defineConfig({
   base: "/planner-ui/",
   plugins: [tailwindcss(), react()],
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
+  resolve: { dedupe: ["react", "react-dom"], alias: { "@": path.resolve(import.meta.dirname, "src") } },
   build: { outDir: "../public/planner-ui", emptyOutDir: true },
 })

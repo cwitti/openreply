@@ -8,9 +8,8 @@ import "@fontsource/inter/latin-500.css"
 import "@fontsource/inter/latin-600.css"
 import "@fontsource/inter/latin-700.css"
 import "@fontsource/jetbrains-mono/latin-400.css"
-import "@fontsource/outfit/latin-600.css"
 
-import { Landing } from "@/components/landing"
+import { I18nProvider } from "../../lib/i18n/provider"
 import { SOCIAL_VIEWS, type SocialViewName } from "@/components/social/social-pages"
 import { sessionQuery } from "@/lib/session"
 import "./index.css"
@@ -36,14 +35,14 @@ const NAMED_VIEWS = new Set<string>(SOCIAL_VIEWS.filter((view) => view !== "queu
 function Home() {
   const session = useQuery(sessionQuery)
   const { problem } = useSearch({ from: "/" })
-  if (session.error) return <Landing error={session.error.message} />
-  if (!session.data) return null
-  const { workspace } = session.data
-  if (workspace === null) return <Landing problem={problem} />
+  if (session.isPending) return <p role="status" className="p-6 text-sm text-muted-foreground">Loading OpenReply…</p>
   return (
-    <Suspense>
-      <Workspace workspace={workspace} />
-    </Suspense>
+    <I18nProvider locale={session.data?.locale ?? "en"}>
+      <Suspense>
+        <Workspace workspace={session.data?.workspace ?? null} workspaceName={session.data?.workspaceName ?? "OpenReply"}
+          error={session.error?.message} problem={problem} />
+      </Suspense>
+    </I18nProvider>
   )
 }
 

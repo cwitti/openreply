@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { LOCALE_COOKIE, isLocale, resolveLocale } from "@/lib/i18n";
+import { setLocale } from "@/lib/i18n/actions";
 import { getBaseUrl } from "@/lib/env";
 import { canManageWorkspace, getCurrentWorkspaceContext } from "@/lib/workspace-access";
 import { readJson, ApiError } from "@/lib/integrations/http";
@@ -31,10 +33,22 @@ async function handle(request: NextRequest, context: Context) {
   if (method !== "GET" && request.headers.get("origin") !== origin) return problem(403, "Invalid origin");
   const ctx = await getCurrentWorkspaceContext();
   if (!ctx) return problem(401, "Please sign in to OpenReply.");
+  if (method === "POST" && path === "locale") {
+    const locale = await readJson(request, 128);
+    if (typeof locale !== "string" || !isLocale(locale)) return problem(400, "Invalid language");
+    await setLocale(locale);
+    return Response.json({ locale });
+  }
   if (!canManageWorkspace(ctx.role)) return problem(403, "Nur Eigentümer und Admins können Beiträge planen.");
   const owner = JSON.stringify([ctx.workspaceId, ctx.userId]);
   const session = unseal("session", owner, request.cookies.get(connected)?.value);
-  if (method === "GET" && path === "session") return Response.json({ workspace: session?.label ?? null });
+  if (method === "GET" && path === "session") {
+    return Response.json({
+      workspace: session?.label ?? null,
+      workspaceName: ctx.workspace.name,
+      locale: resolveLocale(request.cookies.get(LOCALE_COOKIE)?.value),
+    });
+  }
 
   if (method === "POST" && path === "signin") {
     const verifier = random();

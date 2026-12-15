@@ -32,7 +32,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Brand — matches logo (#6366f1 / indigo-500) */
+  /* Publishing actions */
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-subtle: var(--brand-subtle);
@@ -155,10 +155,10 @@
      0.62 is the lightest value that satisfies both: 3.64:1 on white, 3.34:1 on the fill,
      against 5.28:1 for muted text. Same value works on dark (4.92:1 card, 4.15:1 fill). */
   --ring: oklch(0.62 0 0);
-  --brand: oklch(0.585 0.233 277.117); /* indigo-500 — surface/highlight */
+  --brand: #c2410c;
   --brand-foreground: oklch(0.985 0 0);
-  --brand-subtle: oklch(0.585 0.233 277.117 / 0.1);
-  --brand-deep: oklch(0.457 0.24 277.023); /* indigo-700 — gradient bottom, richer */
+  --brand-subtle: #fff0e4;
+  --brand-deep: #9a3412;
   --chart-1: #6366f1;
   --chart-2: #eb6834;
 
@@ -344,12 +344,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-}
-
-.wordmark {
-  font-family: "Outfit", var(--font-sans), sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.015em;
 }
 
 ::-webkit-scrollbar {

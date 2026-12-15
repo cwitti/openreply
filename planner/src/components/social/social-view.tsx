@@ -1,3 +1,4 @@
+import { useI18n } from "../../../../lib/i18n/provider"
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -27,10 +28,7 @@ import { CalendarView, FeedView, monthRange, POST_STATUS_LABELS, PostList, postN
 const postsKey = ["social", "posts"] as const
 type Editor = { kind: "new"; date?: Date } | { kind: "detail" | "edit"; id: string } | null
 
-/** Every view but AI assistants, which is a page of its own. */
-type WorkspaceView = Exclude<SocialViewName, "assistants">
-
-const DESCRIPTIONS: Record<WorkspaceView, string> = {
+const DESCRIPTIONS: Record<SocialViewName, string> = {
   queue: "Scheduled posts, in the order they go out.",
   calendar: "Every scheduled and published post, day by day.",
   drafts: "Posts saved without a time, ready to schedule or publish.",
@@ -44,7 +42,8 @@ function Problem({ error }: { error: unknown }) {
   return error ? <FormError>{errorMessage(error, "The request failed")}</FormError> : null
 }
 
-export function SocialView({ view, accountId }: { view: WorkspaceView; accountId: string | undefined }) {
+export function SocialView({ view, accountId }: { view: SocialViewName; accountId: string | undefined }) {
+  const { t } = useI18n()
   const cache = useQueryClient()
   const navigate = useNavigate({ from: "/" })
   const [status, setStatus] = useState<SocialPost["status"] | undefined>(undefined)
@@ -111,7 +110,7 @@ export function SocialView({ view, accountId }: { view: WorkspaceView; accountId
   return (
     <>
       <PageHeader
-        title={socialPage(view).label}
+        title={t(socialPage(view).label)}
         description={DESCRIPTIONS[view]}
         actions={
           view === "accounts" || view === "analytics" ? undefined : (

@@ -9,15 +9,11 @@ const problems: Record<string, string> = {
 
 export function Landing({ error, problem }: { error?: string; problem?: string }) {
   return (
-    <main lang="de" className="min-h-dvh bg-shelf px-5 py-10 text-foreground">
+    <main lang="de" className="min-h-0 flex-1 overflow-y-auto bg-background px-5 py-10 text-foreground">
       <div className="mx-auto max-w-2xl">
-        <nav className="mb-12 flex items-center justify-between text-sm">
-          <a className="font-semibold" href="/dashboard">← OpenReply</a>
-          <a href="/campaigns" className="hover:underline">DM-Kampagnen</a>
-        </nav>
         <section className="rounded-3xl border border-border bg-background p-6 shadow-sm sm:p-10">
           <CalendarBlank size={36} className="mb-5 text-orange-600" />
-          <h1 className="text-3xl font-semibold tracking-tight">Content-Kalender</h1>
+          <h2 className="text-3xl font-semibold tracking-tight">Content-Kalender</h2>
           <p className="mt-3 leading-relaxed text-muted-foreground">Verbinde zuerst Superclerk, um den Kalender zu öffnen. Dort kannst du Instagram, TikTok und weitere Kanäle hinzufügen.</p>
           <div className="my-7 space-y-4 border-y border-border py-6 text-sm">
             <p className="flex items-center gap-3"><Images size={22} />Medien auswählen und Beiträge als Entwurf speichern</p>

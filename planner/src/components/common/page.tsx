@@ -18,7 +18,7 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   return (
-    <header className="shrink-0 px-5 pb-6 pt-8 sm:px-8 sm:pb-7 sm:pt-12">
+    <header className="shrink-0 px-5 pb-6 pt-5 sm:px-8 sm:pb-7 sm:pt-6">
       <div
         className={cn(
           CONTAINER,
@@ -28,7 +28,7 @@ export function PageHeader({
         <div className="min-w-0 sm:flex-1">
           {eyebrow && <p className="text-[13px] font-medium text-muted-foreground">{eyebrow}</p>}
           <div className={cn("flex items-baseline gap-3", eyebrow && "mt-1.5")}>
-            <h1 className="min-w-0 text-[28px] font-semibold leading-snug tracking-tight text-foreground">{title}</h1>
+            <h2 className="min-w-0 text-[28px] font-semibold leading-snug tracking-tight text-foreground">{title}</h2>
             {count !== undefined && count > 0 && (
               <span className="text-sm tabular-nums text-muted-foreground/80">{count}</span>
             )}
