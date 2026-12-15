@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getBaseUrl } from "@/lib/env";
 import { canManageWorkspace, getCurrentWorkspaceContext } from "@/lib/workspace-access";
 import { readJson, ApiError } from "@/lib/integrations/http";
-import { allowed, apps, challenge, problem, provider, random, seal, send, unseal, upload } from "@/lib/planner";
+import { allowed, apps, challenge, problem, provider, random, seal, send, unseal, upload, validSegment } from "@/lib/planner";
 
 const pending = "or_planner_pkce";
 const connected = "or_planner_session";
@@ -16,7 +16,7 @@ type Context = { params: Promise<{ path: string[] }> };
 async function handle(request: NextRequest, context: Context) {
   const { method, nextUrl } = request;
   const parts = (await context.params).path;
-  if (parts.some(p => !/^[\w.-]+$/.test(p))) return problem(404, "Invalid path");
+  if (!parts.every(validSegment)) return problem(404, "Invalid path");
   const path = parts.join("/");
   const origin = new URL(getBaseUrl()).origin;
   const client = origin + scope + "/client.json";
@@ -88,8 +88,8 @@ async function handle(request: NextRequest, context: Context) {
   let result: Response;
   if (method === "POST" && path === "upload") {
     result = await upload(request, authorization);
-  } else if (method === "GET" && /^frames\/[\w-]+$/.test(path)) {
-    result = await send(provider + "/v1/social/media/" + parts[1] + "/download", { headers: { authorization } });
+  } else if (method === "GET" && parts.length === 2 && parts[0] === "frames") {
+    result = await send(provider + "/v1/social/media/" + encodeURIComponent(parts[1]) + "/download", { headers: { authorization } });
     if (result.ok) {
       const { url, expiresAt } = await result.json();
       if (!/^https:\/\//.test(url)) return problem(502, "Missing video link");
@@ -114,7 +114,7 @@ async function handle(request: NextRequest, context: Context) {
       body = JSON.stringify(data);
       headers.set("content-type", "application/json");
     }
-    result = await send(provider + "/" + path + nextUrl.search, { method, headers, body });
+    result = await send(provider + "/" + parts.map(encodeURIComponent).join("/") + nextUrl.search, { method, headers, body });
   }
   if (result.status === 401) {
     const response = NextResponse.json({ error: { message: "Please reconnect Superclerk." } }, { status: 401 });

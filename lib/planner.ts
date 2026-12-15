@@ -32,16 +32,24 @@ export function unseal(purpose: Purpose, owner: string, token?: string) {
   }
 }
 
+// Next has already decoded each segment. Keep provider IDs opaque and encode
+// them once on the way out, as the Superclerk SDK does. Reject path controls
+// and nested escapes before matching any route.
+export function validSegment(value: string) {
+  return value.length > 0 && value !== "." && value !== ".." &&
+    !/[\\/%\p{Cc}]/u.test(value);
+}
+
 // Explicit SDK operations only. Never expose the generic connection proxy or tools API.
 const endpoints: Record<string, RegExp> = {
-  GET: /^v1\/(?:connections(?:\/[\w-]+\/accounts)?|social\/(?:accounts(?:\/[\w-]+\/analytics(?:\/posts)?)?|(?:media|posts)(?:\/[\w-]+)?))$/,
-  POST: /^v1\/(?:connect\/links|connections\/[\w-]+\/accounts|social\/posts(?:\/[\w-]+\/(?:cancel|reschedule))?)$/,
-  PUT: /^v1\/social\/posts\/[\w-]+$/,
-  DELETE: /^v1\/social\/accounts\/[\w-]+$/,
+  GET: /^v1\/(?:connections(?:\/[^/]+\/accounts)?|social\/(?:accounts(?:\/[^/]+\/analytics(?:\/posts)?)?|(?:media|posts)(?:\/[^/]+)?))$/,
+  POST: /^v1\/(?:connect\/links|connections\/[^/]+\/accounts|social\/posts(?:\/[^/]+\/(?:cancel|reschedule))?)$/,
+  PUT: /^v1\/social\/posts\/[^/]+$/,
+  DELETE: /^v1\/social\/accounts\/[^/]+$/,
 };
 
 export function allowed(method: string, path: string) {
-  return Object.hasOwn(endpoints, method) && endpoints[method].test(path);
+  return Object.hasOwn(endpoints, method) && path.split("/").every(validSegment) && endpoints[method].test(path);
 }
 
 export const uploadMeta = z.object({

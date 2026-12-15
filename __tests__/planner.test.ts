@@ -17,7 +17,7 @@ function call(path: string, method = "GET", cookie = "", body?: string, ref = or
   const request = new NextRequest(origin + "/api/planner/" + path, {
     method, headers: { origin: ref, cookie, "content-type": "application/json", "idempotency-key": "test-key" }, body,
   });
-  return GET(request, { params: Promise.resolve({ path: path.split("?")[0].split("/") }) });
+  return GET(request, { params: Promise.resolve({ path: path.split("?")[0].split("/").map(decodeURIComponent) }) });
 }
 
 beforeEach(() => {
@@ -26,7 +26,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", remote);
   access.mockResolvedValue(admin);
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetAllMocks(); });
 
 describe("Content calendar", () => {
   it("publishes only client metadata without login", async () => {
@@ -57,6 +57,30 @@ describe("Content calendar", () => {
     expect(await (await call("session", "GET", session.split(";")[0])).json()).toEqual({ workspace: "Team" });
     access.mockResolvedValue({ ...admin, workspaceId: "other" });
     expect((await call("v1/social/accounts", "GET", session.split(";")[0])).status).toBe(401);
+  });
+
+  it.each(["instagram:abc.123", "org|ig+123==", "user@example.com", "ig~account-1"])(
+    "discovers and enables accounts with opaque connection ID %s", async (id) => {
+      const cookie = "or_planner_session=" + seal("session", owner, "token", 60);
+      const path = "v1/connections/" + encodeURIComponent(id) + "/accounts";
+      const base = "https://api.superclerk.com/" + path;
+      const body = JSON.stringify({ providerAccountID: "test" });
+      remote.mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }));
+      expect((await call(path + "?cursor=next%2Bpage", "GET", cookie)).status).toBe(200);
+      expect(remote.mock.calls[0][0]).toBe(base + "?cursor=next%2Bpage");
+      remote.mockResolvedValueOnce(Response.json({ id }));
+      expect((await call(path, "POST", cookie, body)).status).toBe(200);
+      expect(remote.mock.calls[1][0]).toBe(base);
+      expect(remote.mock.calls[1][1]).toMatchObject({ method: "POST", body });
+    }
+  );
+
+  it("rejects path separators, dot segments and double encoding", async () => {
+    const cookie = "or_planner_session=" + seal("session", owner, "token", 60);
+    for (const id of ["..", ".", "foo%2Fproxy", "%5C", "%252F", "%00", "%0A"]) {
+      expect((await call("v1/connections/" + id + "/accounts", "GET", cookie)).status).toBe(404);
+    }
+    expect(remote).not.toHaveBeenCalled();
   });
 
   it("blocks cross-origin writes, arbitrary provider routes, and external return URLs", async () => {
