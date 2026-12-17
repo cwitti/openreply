@@ -1,6 +1,6 @@
 import type { FieldError } from "@superclerk/sdk"
 
-import type { SocialAccount, SocialAsset } from "@/api/social"
+import type { SocialAccount, SocialAsset } from "../api/social"
 
 type Media = readonly Pick<SocialAsset, "contentType">[]
 
