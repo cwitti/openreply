@@ -46,6 +46,17 @@ export function defaultOptions(
   return DEFAULTS[platform](media, caption, cover)
 }
 
+export const reelModes = [
+  { value: "standard", label: "Standard Reel", hint: "Share as a regular Reel." },
+  { value: "MANUAL", label: "Trial Reel · Manual", hint: "Non-followers first. Share with followers yourself in Instagram." },
+  { value: "SS_PERFORMANCE", label: "Trial Reel · Automatic", hint: "Non-followers first. Instagram can share with followers if it performs well." },
+] as const
+
+export function trialMode(options: Record<string, unknown>) {
+  if (options.format !== "reel" || !options.trialGraduation) return undefined
+  return reelModes.find((mode) => mode.value !== "standard" && mode.value === options.trialGraduation)
+}
+
 export function setSocialPlatformOption(
   platform: SocialAccount["platform"],
   options: Record<string, unknown>,
@@ -57,7 +68,10 @@ export function setSocialPlatformOption(
   const next = { ...options }
   if (value === undefined) delete next[name]
   else next[name] = value
+  // Pin an inferred MP4 Reel so replacing the video cannot silently turn a trial into a feed post.
+  if (platform === "instagram" && name === "trialGraduation" && value !== undefined) next.format = "reel"
   if (name === "format") {
+    if (platform === "instagram" && value !== "reel") delete next.trialGraduation
     if (platform === "facebook" && value !== "post") {
       delete next.linkUrl
       delete next.title

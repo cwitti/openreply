@@ -15,6 +15,7 @@ import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader } from "@/comp
 import { errorMessage } from "@/lib/errors"
 import { Toggle } from "@/components/common/form"
 import { socialTikTokCreatorQuery, socialTikTokPublishingProblem, SocialPlatformLabels } from "@/lib/social"
+import { trialMode } from "@/lib/social-options"
 import { cn } from "@/lib/utils"
 import { AccountsView, FirstSteps, socialAccountsKey } from "./social-accounts"
 import { SocialAnalytics } from "./social-analytics"
@@ -554,6 +555,7 @@ function PostDetail({
                 const shortcode = destination.platform === "instagram" && destination.status === "published"
                   ? destination.url?.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:[^/]+\/)?(?:p|reels?|tv)\/([\w-]+)/i)?.[1]
                   : undefined
+                const trial = destination.platform === "instagram" && trialMode(destination.platformSpecificData)
                 const nativeId = accounts.find(a => a.id === destination.accountId)?.nativeId
                 const tiktok = tiktokAccounts.findIndex((entry) => entry.destination.id === destination.id)
                 return (
@@ -572,6 +574,7 @@ function PostDetail({
                         {DESTINATION_STATUS_LABELS[destination.status]}
                       </span>
                     </div>
+                    {trial && <p className="text-xs font-medium text-foreground">{trial.label}</p>}
                     {destination.customContent !== null && (
                       <p className="whitespace-pre-wrap break-words text-[13px] leading-5 text-foreground/85">
                         {destination.customContent}

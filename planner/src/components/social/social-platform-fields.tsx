@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/common/checkbox"
 import { Field, TextInput, Toggle } from "@/components/common/form"
 import { SelectMenu, type SelectMenuItem } from "@/components/common/select-menu"
 import { socialTikTokCreatorQuery, TikTokSavedChoices, type TikTokCreatorSettings } from "@/lib/social"
-import { setSocialPlatformOption } from "@/lib/social-options"
+import { reelModes, setSocialPlatformOption, trialMode } from "@/lib/social-options"
 import { frameTime } from "./social-cover"
 
 const TIKTOK_PRIVACY_LABELS: Record<TikTokCreatorSettings["privacyLevelOptions"][number], string> = {
@@ -214,6 +214,15 @@ export function PlatformFields({ account, options: chosen, defaults, onChange, m
             onChange={(value) => set("format", value)}
             hint="Feed: JPEG or carousel. Reels: MP4. Stories have no caption."
           />
+          {options.format === "reel" && (
+            <Choice
+              label="Reel audience"
+              value={options.trialGraduation ?? "standard"}
+              items={reelModes}
+              onChange={(value) => set("trialGraduation", value === "standard" ? undefined : value)}
+              hint={trialMode(options)?.hint ?? reelModes[0].hint}
+            />
+          )}
         </div>
       )
     case "facebook":
